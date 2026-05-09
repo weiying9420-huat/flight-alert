@@ -1,0 +1,31 @@
+name: Daily Flight Price Alert
+
+on:
+  schedule:
+    # Runs at 00:00 UTC = 08:00 MYT (UTC+8), every day
+    - cron: "0 0 * * *"
+
+  # Allow manual trigger from GitHub Actions tab (for testing)
+  workflow_dispatch:
+
+jobs:
+  check-flights:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # No extra packages needed — script uses stdlib only
+      - name: Run flight checker
+        env:
+          TEQUILA_API_KEY: ${{ secrets.TEQUILA_API_KEY }}
+          GMAIL_USER:      ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASS:  ${{ secrets.GMAIL_APP_PASS }}
+          ALERT_EMAIL:     ${{ secrets.ALERT_EMAIL }}
+        run: python flight_checker.py
